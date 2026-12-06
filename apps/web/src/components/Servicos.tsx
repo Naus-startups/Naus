@@ -1,40 +1,91 @@
-const servicos = [
+import type { ReactNode } from "react";
+import CabecalhoSecao from "@/components/CabecalhoSecao";
+
+const servicos: { titulo: string; descricao: string; icone: ReactNode }[] = [
   {
-    titulo: "Sites e landing pages",
-    descricao: "Sites rápidos, responsivos e otimizados para o Google.",
+    titulo: "Aplicativos móveis e desktop",
+    descricao: "Aplicações para iOS, Android, Windows e macOS, simples de usar e fáceis de manter.",
+    icone: (
+      <>
+        <rect x="3" y="4" width="13" height="10" rx="1.5" />
+        <path d="M7 18h5" />
+        <rect x="15" y="8" width="6" height="12" rx="1.5" />
+      </>
+    ),
   },
   {
-    titulo: "Marketing digital",
-    descricao: "Tráfego pago, redes sociais e estratégias que geram clientes.",
+    titulo: "Websites e plataformas digitais",
+    descricao: "Sites e plataformas rápidos, seguros e preparados para crescer com o negócio.",
+    icone: (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="1.5" />
+        <path d="M3 9h18" />
+      </>
+    ),
   },
   {
-    titulo: "Identidade visual",
-    descricao: "Logo, cores e linguagem visual que fazem sua marca ser lembrada.",
+    titulo: "Sistemas de gestão",
+    descricao: "ERP, CRM e integrações à medida da forma como a sua empresa trabalha.",
+    icone: <path d="M5 20V12M10 20V8M15 20V10M20 20V4" />,
   },
   {
-    titulo: "Sistemas sob medida",
-    descricao: "Automações e aplicações web para otimizar o seu negócio.",
+    titulo: "Automação de processos",
+    descricao: "Fluxos automáticos que eliminam tarefas repetitivas e reduzem erros.",
+    icone: (
+      <>
+        <circle cx="6" cy="6" r="2.5" />
+        <circle cx="18" cy="18" r="2.5" />
+        <path d="M8.5 6H15a3 3 0 0 1 3 3v6.5M15.5 18H9a3 3 0 0 1-3-3V8.5" />
+      </>
+    ),
   },
 ];
 
 export default function Servicos() {
   return (
-    <section id="servicos" className="scroll-mt-20 border-y border-border bg-card">
-      <div className="mx-auto max-w-6xl px-4 py-20">
-        <h2 className="text-3xl font-extrabold tracking-tight">Serviços</h2>
-        <p className="mt-2 text-muted">O que podemos fazer pela sua empresa.</p>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {servicos.map((servico) => (
-            <div
-              key={servico.titulo}
-              className="rounded-2xl border border-border bg-background p-6"
-            >
-              <div className="mb-4 h-1 w-10 rounded-full bg-accent" />
-              <h3 className="font-bold">{servico.titulo}</h3>
-              <p className="mt-2 text-sm text-muted">{servico.descricao}</p>
-            </div>
+    <section id="servicos" className="secao scroll-mt-18">
+      <div className="container-x py-24 md:py-36">
+        <CabecalhoSecao
+          titulo="Tudo o que o seu negócio precisa no digital."
+          destaque="Sem intermediários."
+          texto="Uma só equipa trata do design, do código e do suporte depois do lançamento."
+        />
+
+        <ul className="mt-14 grid gap-5 md:mt-20 md:grid-cols-2">
+          {servicos.map((s) => (
+            <li key={s.titulo} className="reveal h-full">
+              <a
+                href="#contactos"
+                className="cartao group flex h-full flex-col p-8 md:p-10"
+              >
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand/[0.08] text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
+                  <svg
+                    width="26"
+                    height="26"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden
+                    className="transition-transform duration-500 group-hover:scale-110"
+                  >
+                    {s.icone}
+                  </svg>
+                </span>
+                <h3 className="mt-8 text-2xl font-medium tracking-tight">{s.titulo}</h3>
+                <p className="mt-3 max-w-[40ch] leading-relaxed text-muted">{s.descricao}</p>
+                <span className="mt-auto inline-flex items-center gap-2 self-start pt-8 text-[0.9375rem] font-medium text-brand-ink">
+                  Saber mais
+                  <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
+                    →
+                  </span>
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

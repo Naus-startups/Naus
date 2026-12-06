@@ -1,27 +1,66 @@
+import RedesSociais, { WHATSAPP, WHATSAPP_ICONE } from "@/components/RedesSociais";
+
+export const EMAIL = "naus.digital.ao@gmail.com";
+
 export default function Contato() {
   return (
-    <section id="contato" className="scroll-mt-20 bg-brand text-white dark:text-background">
-      <div className="mx-auto max-w-6xl px-4 py-20 text-center">
-        <h2 className="text-3xl font-extrabold tracking-tight">
-          Pronto para zarpar?
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl opacity-80">
-          Conte para a gente sobre o seu projeto e receba uma proposta sem
-          compromisso.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <a
-            href="https://wa.me/5500000000000"
-            className="rounded-full bg-accent px-6 py-3 font-semibold text-[#07131f] transition-opacity hover:opacity-90"
-          >
-            Chamar no WhatsApp
-          </a>
-          <a
-            href="mailto:contato@nausdigital.com.br"
-            className="rounded-full border border-current px-6 py-3 font-semibold transition-opacity hover:opacity-80"
-          >
-            contato@nausdigital.com.br
-          </a>
+    <section id="contactos" className="secao scroll-mt-18">
+      <div className="container-x py-24 md:py-36">
+        <div className="reveal rounded-[2rem] bg-paper p-8 shadow-[0_1px_2px_rgba(7,7,9,0.04),0_30px_60px_-30px_rgba(7,7,9,0.25)] md:p-16">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-10">
+            <div className="lg:col-span-6">
+              <h2 className="h-display max-w-[12ch] text-[clamp(2.5rem,5vw,4.5rem)]">Tem um projeto em mente?</h2>
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
+                Conte-nos o que precisa e falamos consigo.
+              </p>
+              <RedesSociais className="mt-10" />
+            </div>
+
+            <div className="grid gap-4 lg:col-span-6">
+              <a
+                href={`mailto:${EMAIL}`}
+                className="group flex items-center justify-between gap-4 rounded-2xl bg-ink/[0.03] p-6 transition-colors duration-300 hover:bg-brand hover:text-white"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm text-muted transition-colors group-hover:text-white/70">
+                    Email
+                  </span>
+                  <span className="mt-1 block truncate text-lg font-medium md:text-xl">{EMAIL}</span>
+                </span>
+                <span aria-hidden className="text-xl transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              </a>
+              <a
+                href={WHATSAPP}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-4 rounded-2xl bg-[#25d366]/[0.08] p-6 transition-colors duration-300 hover:bg-[#25d366] hover:text-white"
+              >
+                <span className="flex items-center gap-4">
+                  {/* Ícone com ondas a pulsar, como uma chamada a entrar */}
+                  <span className="relative grid h-12 w-12 shrink-0 place-items-center">
+                    <span aria-hidden className="onda absolute inset-0 rounded-full bg-[#25d366]" />
+                    <span aria-hidden className="onda onda-2 absolute inset-0 rounded-full bg-[#25d366]" />
+                    <span className="relative grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-white transition-transform duration-300 group-hover:scale-110 group-hover:bg-white group-hover:text-[#25d366]">
+                      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden className="balanco">
+                        <path d={WHATSAPP_ICONE} />
+                      </svg>
+                    </span>
+                  </span>
+                  <span>
+                    <span className="block text-sm text-muted transition-colors group-hover:text-white/80">
+                      WhatsApp
+                    </span>
+                    <span className="mt-1 block text-lg font-medium md:text-xl">Falar agora</span>
+                  </span>
+                </span>
+                <span aria-hidden className="text-xl transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

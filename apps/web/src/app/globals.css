@@ -1,36 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f8fa;
-  --foreground: #0b1b2b;
-  --muted: #5b6b7c;
-  --card: #ffffff;
-  --border: #e3e8ee;
-  --brand: #0e3a5f;
-  --accent: #14b8a6;
+  /* Cores da marca, tiradas do logótipo */
+  --brand: #0141fb;
+  --brand-mark: #0141fb;
+  --paper: #ffffff;
+  --ink: #070709;
+  --muted: #6b6b70;
+  --line: rgba(7, 7, 9, 0.12);
+  --deep: #070709;
+  /* Azul para texto: no fundo claro é o próprio azul da marca (6.6:1) */
+  --brand-ink: #0141fb;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-card: var(--card);
-  --color-border: var(--border);
+  --color-line: var(--line);
+  --color-deep: var(--deep);
   --color-brand: var(--brand);
-  --color-accent: var(--accent);
-  --font-sans: var(--font-manrope);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-mark: var(--brand-mark);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Helvetica Neue", sans-serif;
+  --font-wordmark: var(--font-archivo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #07131f;
-    --foreground: #e6edf3;
-    --muted: #93a4b5;
-    --card: #0d1f30;
-    --border: #1c3247;
-    --brand: #4fa3e0;
-    --accent: #2dd4bf;
-  }
+/* Secções escuras: invertem os tokens localmente */
+.on-dark {
+  --paper: var(--deep);
+  --ink: #f2f2f3;
+  --muted: #9a9aa0;
+  --line: rgba(242, 242, 243, 0.14);
+  /* Azul mais claro para texto sobre preto (6.5:1) */
+  --brand-ink: #6b8cff;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 html {
@@ -38,6 +43,232 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
+  font-optical-sizing: auto;
+}
+
+::selection {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 92rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .container-x {
+      padding-inline: 2.5rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .container-x {
+      padding-inline: 4rem;
+    }
+  }
+
+  /* Títulos ao estilo Apple: semibold, letras juntas, sempre na cor do texto */
+  .h-display,
+  .h-section {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Helvetica Neue", sans-serif;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .h-display {
+    font-size: clamp(2.75rem, 7vw, 6rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .h-section {
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+  }
+  .text-statement {
+    font-size: clamp(1.5rem, 2.8vw, 2.375rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  .label {
+    font-size: 0.8125rem;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: 9999px;
+    padding: 0.875rem 1.375rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition:
+      transform 120ms ease-out,
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  /* Texto branco sobre o azul da marca: contraste 6.6:1 */
+  .btn-brand {
+    background: var(--brand);
+    color: #ffffff;
+  }
+  .btn-brand:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-ink:hover {
+    background: var(--brand);
+    color: #ffffff;
+  }
+
+  /* Sublinhado que se desenha da esquerda para a direita */
+  .link-line {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px;
+    transition: background-size 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .link-line:hover {
+    background-size: 100% 1px;
+  }
+
+  /* Letras do logótipo: Archivo larga e pesada, como no ficheiro original */
+  .wordmark {
+    font-family: var(--font-wordmark);
+    font-weight: 800;
+    font-stretch: 125%;
+    font-variation-settings: "wdth" 125;
+    letter-spacing: -0.01em;
+  }
+
+  /* Sem linhas nem cantos: só uma sombra muito leve no topo marca a mudança de secção */
+  .secao {
+    position: relative;
+    background: var(--paper);
+    box-shadow: 0 -10px 30px -18px rgba(7, 7, 9, 0.1);
+  }
+
+  /* Cartão que sobe e ganha sombra ao passar o rato */
+  .cartao {
+    border-radius: 1.5rem;
+    background: var(--paper);
+    box-shadow:
+      0 1px 2px rgba(7, 7, 9, 0.04),
+      0 10px 30px -14px rgba(7, 7, 9, 0.14);
+    transition:
+      transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .cartao:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 2px 4px rgba(7, 7, 9, 0.04),
+      0 28px 50px -20px rgba(7, 7, 9, 0.24);
+  }
+
+  .chrome {
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: saturate(160%) blur(16px);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro {
+    animation: rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .intro-2 {
+    animation-delay: 120ms;
+  }
+  .intro-3 {
+    animation-delay: 240ms;
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+/* Ondas à volta do ícone do WhatsApp e um pequeno balanço do ícone */
+@media (prefers-reduced-motion: no-preference) {
+  .onda {
+    animation: onda 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  }
+  .onda-2 {
+    animation-delay: 1.2s;
+  }
+  .balanco {
+    animation: balanco 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes onda {
+  from {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes balanco {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(-12deg);
+  }
+  82% {
+    transform: rotate(10deg);
+  }
+  88% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn:active,
+  .cartao:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .chrome {
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }

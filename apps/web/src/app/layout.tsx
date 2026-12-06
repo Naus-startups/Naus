@@ -1,21 +1,42 @@
-import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, Inter } from "next/font/google";
 import "./globals.css";
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+// Nos aparelhos Apple usa-se a SF Pro do sistema; nos restantes, a Inter (a mais próxima)
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
+// Só para as letras do logótipo (versão larga, como no ficheiro original)
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
+});
+
+const descricao =
+  "A Naus Digital junta design e engenharia numa só equipa para criar sites, marcas e sistemas para empresas.";
+
 export const metadata: Metadata = {
-  title: "Naus Digital | Navegue o digital com a gente",
-  description:
-    "A Naus Digital cria sites, estratégias de marketing e soluções digitais para levar a sua empresa mais longe.",
+  title: "Naus Digital — Sites, marcas e sistemas",
+  description: descricao,
+  openGraph: {
+    type: "website",
+    siteName: "Naus Digital",
+    title: "Naus Digital — Sites, marcas e sistemas",
+    description: descricao,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${manrope.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${inter.variable} ${archivo.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );

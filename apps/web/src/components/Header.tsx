@@ -1,33 +1,33 @@
-const links = [
+import Logo from "@/components/Logo";
+import MobileMenu from "@/components/MobileMenu";
+
+export const links = [
+  { href: "#inicio", label: "Início" },
+  { href: "#sobre", label: "Sobre nós" },
   { href: "#servicos", label: "Serviços" },
-  { href: "#sobre", label: "Sobre" },
-  { href: "#contato", label: "Contato" },
+  { href: "#produtos", label: "Produtos" },
+  { href: "#projetos", label: "Projetos" },
+  { href: "#contactos", label: "Contactos" },
 ];
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <a href="#" className="text-lg font-extrabold tracking-tight">
-          Naus<span className="text-accent">Digital</span>
+    <header className="chrome sticky top-0 z-30">
+      <div className="container-x flex h-18 items-center justify-between gap-8">
+        <a href="#inicio" aria-label="Naus Digital — início" className="group text-[1.625rem] transition-opacity hover:opacity-80">
+          <Logo />
         </a>
-        <nav className="flex items-center gap-6 text-sm font-medium">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="hidden text-muted transition-colors hover:text-foreground sm:block"
-            >
+        <nav className="hidden items-center gap-7 text-sm lg:flex">
+          {links.slice(1).map((link) => (
+            <a key={link.href} href={link.href} className="link-line">
               {link.label}
             </a>
           ))}
-          <a
-            href="#contato"
-            className="rounded-full bg-brand px-4 py-2 text-white transition-opacity hover:opacity-90 dark:text-background"
-          >
-            Fale conosco
-          </a>
         </nav>
+        <a href="#contactos" className="btn btn-ink hidden py-2.5! lg:inline-flex">
+          Iniciar projeto
+        </a>
+        <MobileMenu links={links} />
       </div>
     </header>
   );

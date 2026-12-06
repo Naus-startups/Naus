@@ -1,29 +1,25 @@
 export default function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 sm:py-32">
-      <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-accent">
-        Agência digital
-      </p>
-      <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
-        Levamos a sua empresa a novos mares no digital.
-      </h1>
-      <p className="mt-6 max-w-2xl text-lg text-muted">
-        Sites, marketing e tecnologia sob medida para quem quer crescer com
-        rumo certo.
-      </p>
-      <div className="mt-10 flex flex-wrap gap-4">
-        <a
-          href="#contato"
-          className="rounded-full bg-brand px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90 dark:text-background"
-        >
-          Solicitar orçamento
-        </a>
-        <a
-          href="#servicos"
-          className="rounded-full border border-border px-6 py-3 font-semibold transition-colors hover:bg-card"
-        >
-          Ver serviços
-        </a>
+    <section id="inicio" className="scroll-mt-18">
+      <div className="container-x pb-28 pt-20 md:pb-40 md:pt-32">
+        <h1 className="intro h-display max-w-[16ch]">
+          Levamos o seu negócio mais longe.
+        </h1>
+
+        <div className="intro intro-3 mt-14 grid gap-10 md:mt-20 md:grid-cols-12">
+          <p className="max-w-md text-lg leading-relaxed text-muted md:col-span-5">
+            Apps, websites, sistemas e automação, criados por uma só equipa. Da
+            primeira ideia ao crescimento, e muito além.
+          </p>
+          <div className="flex flex-wrap items-center gap-6 md:col-span-7 md:justify-end">
+            <a href="#contactos" className="btn btn-brand">
+              Iniciar um projeto <span aria-hidden>→</span>
+            </a>
+            <a href="#projetos" className="link-line text-[0.9375rem] font-medium">
+              Ver trabalho
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   );
