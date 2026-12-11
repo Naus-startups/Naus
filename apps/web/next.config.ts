@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Imagens e ficheiros publicados no Contentful
+    remotePatterns: [new URL("https://images.ctfassets.net/**")],
+  },
   turbopack: {
     rules: {
       "*.css": {

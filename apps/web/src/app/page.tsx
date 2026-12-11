@@ -6,20 +6,26 @@ import Produtos from "@/components/Produtos";
 import Projetos from "@/components/Projetos";
 import Contato from "@/components/Contato";
 import Footer from "@/components/Footer";
+import ChatBot from "@/components/ChatBot";
+import { obterConteudoSite } from "@/lib/contentful/queries";
 
-export default function Home() {
+export default async function Home() {
+  // Textos geridos no Contentful; cada secção mantém o texto atual se não houver conteúdo
+  const conteudo = await obterConteudoSite();
+
   return (
     <>
       <Header />
       <main className="flex-1">
-        <Hero />
-        <Sobre />
-        <Servicos />
-        <Produtos />
-        <Projetos />
-        <Contato />
+        <Hero conteudo={conteudo.inicio} />
+        <Sobre conteudo={conteudo.sobre} />
+        <Servicos conteudo={conteudo.servicos} />
+        <Produtos conteudo={conteudo.produtos} />
+        <Projetos conteudo={conteudo.projetos} />
+        <Contato conteudo={conteudo.contactos} />
       </main>
       <Footer />
+      <ChatBot />
     </>
   );
 }

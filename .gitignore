@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# base de dados local das conversas do chat
+apps/api/data/
 
 # vercel
 .vercel

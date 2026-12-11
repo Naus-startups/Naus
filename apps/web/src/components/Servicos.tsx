@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import CabecalhoSecao from "@/components/CabecalhoSecao";
+import { textoSimples } from "@/lib/contentful/mappers";
+import type { BlocoNaus, ImagemCms } from "@/lib/contentful/types";
 
-const servicos: { titulo: string; descricao: string; icone: ReactNode }[] = [
+type Servico = { titulo: string; descricao: string; icone: ReactNode; imagem?: ImagemCms | null };
+
+const servicosPadrao: { titulo: string; descricao: string; icone: ReactNode }[] = [
   {
     titulo: "Aplicativos móveis e desktop",
     descricao: "Aplicações para iOS, Android, Windows e macOS, simples de usar e fáceis de manter.",
@@ -41,15 +46,33 @@ const servicos: { titulo: string; descricao: string; icone: ReactNode }[] = [
   },
 ];
 
-export default function Servicos() {
+// Contentful (etiqueta secaoServicos): título e texto do cabeçalho e, em "referências",
+// uma entrada por serviço (título, texto e, opcionalmente, imagem para o ícone)
+export default function Servicos({ conteudo }: { conteudo?: BlocoNaus }) {
+  const servicosCms: Servico[] = (conteudo?.referencias ?? [])
+    .filter((ref) => ref.titulo)
+    .map((ref, i) => ({
+      titulo: ref.titulo!,
+      descricao: textoSimples(ref.texto),
+      // Sem imagem, reaproveita os ícones atuais pela ordem
+      icone: servicosPadrao[i % servicosPadrao.length].icone,
+      imagem: ref.imagem,
+    }));
+  const servicos: Servico[] = servicosCms.length ? servicosCms : servicosPadrao;
+  const textoCabecalho = textoSimples(conteudo?.texto);
+
   return (
     <section id="servicos" className="secao scroll-mt-18">
       <div className="container-x py-24 md:py-36">
-        <CabecalhoSecao
-          titulo="Tudo o que o seu negócio precisa no digital."
-          destaque="Sem intermediários."
-          texto="Uma só equipa trata do design, do código e do suporte depois do lançamento."
-        />
+        {conteudo?.titulo ? (
+          <CabecalhoSecao titulo={conteudo.titulo} texto={textoCabecalho} />
+        ) : (
+          <CabecalhoSecao
+            titulo="Tudo o que o seu negócio precisa no digital."
+            destaque="Sem intermediários."
+            texto="Uma só equipa trata do design, do código e do suporte depois do lançamento."
+          />
+        )}
 
         <ul className="mt-14 grid gap-5 md:mt-20 md:grid-cols-2">
           {servicos.map((s) => (
@@ -59,20 +82,24 @@ export default function Servicos() {
                 className="cartao group flex h-full flex-col p-8 md:p-10"
               >
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand/[0.08] text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
-                  <svg
-                    width="26"
-                    height="26"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden
-                    className="transition-transform duration-500 group-hover:scale-110"
-                  >
-                    {s.icone}
-                  </svg>
+                  {s.imagem ? (
+                    <Image src={s.imagem.url} alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
+                  ) : (
+                    <svg
+                      width="26"
+                      height="26"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                      className="transition-transform duration-500 group-hover:scale-110"
+                    >
+                      {s.icone}
+                    </svg>
+                  )}
                 </span>
                 <h3 className="mt-8 text-2xl font-medium tracking-tight">{s.titulo}</h3>
                 <p className="mt-3 max-w-[40ch] leading-relaxed text-muted">{s.descricao}</p>

@@ -1,18 +1,27 @@
 import RedesSociais, { WHATSAPP, WHATSAPP_ICONE } from "@/components/RedesSociais";
+import TextoRico from "@/components/TextoRico";
+import type { BlocoNaus } from "@/lib/contentful/types";
 
 export const EMAIL = "naus.digital.ao@gmail.com";
 
-export default function Contato() {
+// Contentful (etiqueta secaoContactos): título e texto. Email e WhatsApp continuam no código.
+export default function Contato({ conteudo }: { conteudo?: BlocoNaus }) {
   return (
     <section id="contactos" className="secao scroll-mt-18">
       <div className="container-x py-24 md:py-36">
         <div className="reveal rounded-[2rem] bg-paper p-8 shadow-[0_1px_2px_rgba(7,7,9,0.04),0_30px_60px_-30px_rgba(7,7,9,0.25)] md:p-16">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-10">
             <div className="lg:col-span-6">
-              <h2 className="h-display max-w-[12ch] text-[clamp(2.5rem,5vw,4.5rem)]">Tem um projeto em mente?</h2>
-              <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
-                Conte-nos o que precisa e falamos consigo.
-              </p>
+              <h2 className="h-display max-w-[12ch] text-[clamp(2.5rem,5vw,4.5rem)]">
+                {conteudo?.titulo ?? "Tem um projeto em mente?"}
+              </h2>
+              {conteudo?.texto ? (
+                <TextoRico documento={conteudo.texto} className="mt-6 max-w-md text-lg leading-relaxed text-muted" />
+              ) : (
+                <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
+                  Conte-nos o que precisa e falamos consigo.
+                </p>
+              )}
               <RedesSociais className="mt-10" />
             </div>
 

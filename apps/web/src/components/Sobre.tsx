@@ -1,22 +1,43 @@
+import TextoRico from "@/components/TextoRico";
+import type { BlocoNaus } from "@/lib/contentful/types";
+
 // Confirmar estes números antes de publicar.
-const numeros = [
+const numerosPadrao = [
   { valor: "50", sufixo: "+", rotulo: "Projetos entregues" },
   { valor: "30", sufixo: "+", rotulo: "Clientes" },
 ];
 
-export default function Sobre() {
+// Contentful (etiqueta secaoSobre): título, texto e, em "referências",
+// uma entrada por número (título → rótulo, número → valor)
+export default function Sobre({ conteudo }: { conteudo?: BlocoNaus }) {
+  const numerosCms = (conteudo?.referencias ?? [])
+    .filter((ref) => ref.titulo && ref.numero !== null)
+    .map((ref) => ({ valor: String(ref.numero), sufixo: "", rotulo: ref.titulo! }));
+  const numeros = numerosCms.length ? numerosCms : numerosPadrao;
+
   return (
     <section id="sobre" className="scroll-mt-18">
       <div className="container-x grid gap-14 py-24 md:grid-cols-12 md:items-center md:gap-10 md:py-36">
         <div className="md:col-span-7">
           <h2 className="reveal h-section max-w-[18ch]">
-            Pequenos por escolha.{" "}
-            <span className="text-muted">Exigentes por natureza.</span>
+            {conteudo?.titulo ?? (
+              <>
+                Pequenos por escolha.{" "}
+                <span className="text-muted">Exigentes por natureza.</span>
+              </>
+            )}
           </h2>
-          <p className="reveal mt-8 max-w-[44ch] text-lg leading-relaxed text-muted md:text-xl">
-            Designers e programadores lado a lado, com poucos projetos de cada vez.
-            Quem fala consigo é quem faz o trabalho.
-          </p>
+          {conteudo?.texto ? (
+            <TextoRico
+              documento={conteudo.texto}
+              className="reveal mt-8 max-w-[44ch] text-lg leading-relaxed text-muted md:text-xl"
+            />
+          ) : (
+            <p className="reveal mt-8 max-w-[44ch] text-lg leading-relaxed text-muted md:text-xl">
+              Designers e programadores lado a lado, com poucos projetos de cada vez.
+              Quem fala consigo é quem faz o trabalho.
+            </p>
+          )}
         </div>
 
         <dl className="reveal grid grid-cols-2 gap-4 md:col-span-5 md:gap-5">

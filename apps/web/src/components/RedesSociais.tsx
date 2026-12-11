@@ -12,28 +12,28 @@ const redes = [
   },
   {
     nome: "Facebook",
-    href: "https://www.facebook.com/",
+    href: "https://www.facebook.com/profile.php?id=61597076040339",
     icone: (
       <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5H16.5V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.4V21h3.1Z" />
     ),
   },
   {
     nome: "Instagram",
-    href: "https://www.instagram.com/",
+    href: "https://www.instagram.com/naus_digital",
     icone: (
       <path d="M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2Zm0 7.6a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.9-7.8a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM21 8.3c-.1-1.5-.4-2.8-1.5-3.8-1-1-2.4-1.4-3.8-1.5H8.3c-1.5.1-2.8.4-3.8 1.5-1 1-1.4 2.4-1.5 3.8v7.4c.1 1.5.4 2.8 1.5 3.8 1 1 2.4 1.4 3.8 1.5h7.4c1.5-.1 2.8-.4 3.8-1.5 1-1 1.4-2.4 1.5-3.8V8.3Zm-1.9 9.5a3 3 0 0 1-1.7 1.7c-1.2.5-4 .4-5.4.4s-4.2.1-5.4-.4a3 3 0 0 1-1.7-1.7c-.5-1.2-.4-4-.4-5.4s-.1-4.2.4-5.4a3 3 0 0 1 1.7-1.7c1.2-.5 4-.4 5.4-.4s4.2-.1 5.4.4a3 3 0 0 1 1.7 1.7c.5 1.2.4 4 .4 5.4s.1 4.2-.4 5.4Z" />
     ),
   },
   {
     nome: "TikTok",
-    href: "https://www.tiktok.com/",
+    href: "https://www.tiktok.com/@naus.digital",
     icone: (
       <path d="M16.6 3h-3v12.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.6a5.7 5.7 0 1 0 4.8 5.6V9.1a7.4 7.4 0 0 0 4.4 1.4v-3a4.4 4.4 0 0 1-4.4-4.5Z" />
     ),
   },
   {
     nome: "LinkedIn",
-    href: "https://www.linkedin.com/",
+    href: "https://www.linkedin.com/in/naus-startup-801227453/",
     icone: (
       <path d="M6.9 8.6H3.6V21h3.3V8.6ZM5.3 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8ZM21 13.9c0-3.3-.7-5.6-4.5-5.6-1.8 0-3 1-3.5 1.9V8.6H9.8V21h3.3v-6.1c0-1.6.3-3.2 2.3-3.2s2 1.9 2 3.3v6H21v-7.1Z" />
     ),
