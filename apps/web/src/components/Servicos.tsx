@@ -74,14 +74,14 @@ export default function Servicos({ conteudo }: { conteudo?: BlocoNaus }) {
           />
         )}
 
-        <ul className="mt-14 grid gap-5 md:mt-20 md:grid-cols-2">
+        <ul className="stagger mt-14 grid gap-5 md:mt-20 md:grid-cols-2">
           {servicos.map((s) => (
             <li key={s.titulo} className="reveal h-full">
               <a
                 href="#contactos"
-                className="cartao group flex h-full flex-col p-8 md:p-10"
+                className="tile group flex h-full flex-col p-8 md:p-10"
               >
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand/[0.08] text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
                   {s.imagem ? (
                     <Image src={s.imagem.url} alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
                   ) : (
@@ -101,12 +101,12 @@ export default function Servicos({ conteudo }: { conteudo?: BlocoNaus }) {
                     </svg>
                   )}
                 </span>
-                <h3 className="mt-8 text-2xl font-medium tracking-tight">{s.titulo}</h3>
-                <p className="mt-3 max-w-[40ch] leading-relaxed text-muted">{s.descricao}</p>
-                <span className="mt-auto inline-flex items-center gap-2 self-start pt-8 text-[0.9375rem] font-medium text-brand-ink">
+                <h3 className="h-card mt-8">{s.titulo}</h3>
+                <p className="mt-3 max-w-[40ch] text-[0.9375rem] leading-relaxed text-muted">{s.descricao}</p>
+                <span className="link-acao mt-auto self-start pt-8">
                   Saber mais
                   <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
-                    →
+                    ›
                   </span>
                 </span>
               </a>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EMAIL } from "@/components/Contato";
 import { links } from "@/components/Header";
 import Logo from "@/components/Logo";
@@ -9,17 +10,17 @@ export default function Footer() {
       <div className="container-x pt-20">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-6">
-            <a href="#inicio" aria-label="Naus Digital — início" className="group inline-block text-[2rem]">
+            <Link href="/#inicio" aria-label="Naus Digital — início" className="group inline-block text-[2rem]">
               <Logo />
-            </a>
+            </Link>
             <p className="mt-6 max-w-xs text-muted">Apps, websites e sistemas para empresas.</p>
             <RedesSociais className="mt-8" />
           </div>
           <nav className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm md:col-span-3">
             {links.map((link) => (
-              <a key={link.href} href={link.href} className="link-line self-start">
+              <Link key={link.href} href={link.href} className="link-line self-start">
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="flex flex-col gap-3 text-sm md:col-span-3">
@@ -33,7 +34,7 @@ export default function Footer() {
         </div>
         <div className="label mt-20 flex justify-between py-8">
           <span>© 2026 Naus Digital</span>
-          <a href="#inicio" className="link-line">
+          <a href="#top" className="link-line">
             Voltar ao topo ↑
           </a>
         </div>

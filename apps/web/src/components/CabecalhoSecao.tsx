@@ -22,7 +22,7 @@ export default function CabecalhoSecao({
           </>
         )}
       </h2>
-      <p className="reveal max-w-md text-lg leading-relaxed text-muted md:col-span-4 md:col-start-9 lg:col-span-4 lg:col-start-9">
+      <p className="text-intro reveal max-w-md md:col-span-4 md:col-start-9 lg:col-span-4 lg:col-start-9">
         {texto}
       </p>
     </div>

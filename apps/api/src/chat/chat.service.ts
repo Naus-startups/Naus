@@ -34,11 +34,11 @@ export class ChatService {
     }
 
     const conversaId =
-      entrada.conversaId && this.conversas.existe(entrada.conversaId)
+      entrada.conversaId && (await this.conversas.existe(entrada.conversaId))
         ? entrada.conversaId
-        : this.conversas.criar(entrada.pagina?.slice(0, 200) ?? null);
+        : await this.conversas.criar(entrada.pagina?.slice(0, 200) ?? null);
 
-    const historico = this.conversas.mensagens(conversaId);
+    const historico = await this.conversas.mensagens(conversaId);
     const perguntas = historico.filter((m) => m.papel === 'user').length + 1;
     if (perguntas > MAX_PERGUNTAS) {
       return {
@@ -49,7 +49,7 @@ export class ChatService {
       };
     }
 
-    this.conversas.adicionar(conversaId, 'user', mensagem);
+    await this.conversas.adicionar(conversaId, 'user', mensagem);
 
     const mensagens: Anthropic.Beta.BetaMessageParam[] = [
       ...historico.map((m) => ({ role: m.papel, content: m.conteudo })),
@@ -87,7 +87,7 @@ export class ChatService {
       );
     }
 
-    this.conversas.adicionar(conversaId, 'assistant', resposta);
+    await this.conversas.adicionar(conversaId, 'assistant', resposta);
     return { conversaId, resposta, terminada: perguntas >= MAX_PERGUNTAS };
   }
 }

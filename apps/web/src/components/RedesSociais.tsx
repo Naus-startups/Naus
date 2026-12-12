@@ -51,7 +51,7 @@ export default function RedesSociais({ className = "" }: { className?: string })
             rel="noopener noreferrer"
             aria-label={rede.nome}
             title={rede.nome}
-            className="grid h-11 w-11 place-items-center rounded-full bg-ink/5 text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand hover:text-white"
+            className="grid h-11 w-11 place-items-center rounded-full bg-ink/5 text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink hover:text-paper"
           >
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden>
               {rede.icone}

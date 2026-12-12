@@ -1,9 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { Module } from '@nestjs/common';
+import { Inject, Module, OnModuleDestroy } from '@nestjs/common';
+import pg from 'pg';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AdminConversasController, ChatController } from './chat.controller.js';
 import { ChatService } from './chat.service.js';
-import { ConversasRepository } from './conversas.repository.js';
+import { BASE_DADOS, ConversasRepository } from './conversas.repository.js';
 
 @Module({
   imports: [
@@ -14,8 +15,26 @@ import { ConversasRepository } from './conversas.repository.js';
   providers: [
     ChatService,
     ConversasRepository,
+    // Base de dados no Neon (PostgreSQL), ligada por DATABASE_URL
+    {
+      provide: BASE_DADOS,
+      useFactory: () => {
+        const ligacao = process.env.DATABASE_URL;
+        if (!ligacao) {
+          throw new Error('Falta DATABASE_URL no .env (endereço de ligação do Neon).');
+        }
+        return new pg.Pool({ connectionString: ligacao, max: 5 });
+      },
+    },
     // Lê ANTHROPIC_API_KEY do ambiente.
     { provide: Anthropic, useFactory: () => new Anthropic() },
   ],
 })
-export class ChatModule {}
+export class ChatModule implements OnModuleDestroy {
+  constructor(@Inject(BASE_DADOS) private readonly db: pg.Pool) {}
+
+  // Fecha as ligações ao Neon quando a API pára
+  async onModuleDestroy() {
+    await this.db.end();
+  }
+}

@@ -43,8 +43,8 @@ export class AdminConversasController {
   }
 
   @Get(':id')
-  ver(@Param('id') id: string) {
-    if (!this.conversas.existe(id)) throw new NotFoundException();
-    return { id, mensagens: this.conversas.mensagens(id) };
+  async ver(@Param('id') id: string) {
+    if (!(await this.conversas.existe(id))) throw new NotFoundException();
+    return { id, mensagens: await this.conversas.mensagens(id) };
   }
 }

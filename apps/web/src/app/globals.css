@@ -9,6 +9,8 @@
   --muted: #6b6b70;
   --line: rgba(7, 7, 9, 0.12);
   --deep: #070709;
+  /* Cinza claro das secções e cartões alternados, como nas páginas da Apple */
+  --tile: #f5f5f7;
   /* Azul para texto: no fundo claro é o próprio azul da marca (6.6:1) */
   --brand-ink: #0141fb;
 }
@@ -19,6 +21,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-deep: var(--deep);
+  --color-tile: var(--tile);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   --color-brand-mark: var(--brand-mark);
@@ -34,6 +37,23 @@
   --line: rgba(242, 242, 243, 0.14);
   /* Azul mais claro para texto sobre preto (6.5:1) */
   --brand-ink: #6b8cff;
+  --tile: #161618;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Fundo cinza claro: a secção e os seus cartões brancos destacam-se do branco à volta */
+.on-tile {
+  background: var(--tile);
+}
+
+/* Cartão azul da marca (chamada final): texto branco sobre o azul */
+.on-brand {
+  --paper: var(--brand);
+  --ink: #ffffff;
+  --muted: rgba(255, 255, 255, 0.8);
+  --line: rgba(255, 255, 255, 0.2);
+  --brand-ink: #ffffff;
   background: var(--paper);
   color: var(--ink);
 }
@@ -71,32 +91,86 @@ body {
     }
   }
 
-  /* Títulos ao estilo Apple: semibold, letras juntas, sempre na cor do texto */
+  /* Escala de títulos ao estilo Apple: semibold, letras juntas, sempre na cor do texto.
+     Hero 52px · secção 38px · cartão 21px (no computador); descem um pouco no telemóvel. */
   .h-display,
-  .h-section {
+  .h-section,
+  .h-card {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Helvetica Neue", sans-serif;
     font-weight: 600;
     color: var(--ink);
+    text-wrap: balance;
   }
   .h-display {
-    font-size: clamp(2.75rem, 7vw, 6rem);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
+    font-size: clamp(2.125rem, 4.6vw, 3.25rem);
+    line-height: 1.07;
+    letter-spacing: -0.025em;
   }
   .h-section {
-    font-size: clamp(2rem, 4.6vw, 3.5rem);
-    line-height: 1.06;
-    letter-spacing: -0.028em;
+    font-size: clamp(1.75rem, 3.1vw, 2.375rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .h-card {
+    font-size: clamp(1.125rem, 1.4vw, 1.3125rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  /* Texto de apoio por baixo dos títulos */
+  .text-intro {
+    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+    line-height: 1.47;
+    letter-spacing: -0.003em;
+    color: var(--muted);
+    text-wrap: pretty;
   }
   .text-statement {
     font-size: clamp(1.5rem, 2.8vw, 2.375rem);
     line-height: 1.18;
     letter-spacing: -0.02em;
   }
+  /* Gradiente subtil no azul da marca, para destacar palavras-chave do título */
+  .texto-gradiente {
+    color: var(--brand);
+    background: linear-gradient(100deg, #0141fb 0%, #3a63ff 55%, #6a4dff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  /* Brilho azul muito suave por trás do início */
+  .brilho {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .brilho::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -20% -10% auto auto;
+    width: min(70rem, 110vw);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, rgba(1, 65, 251, 0.1), rgba(106, 77, 255, 0.05) 45%, transparent 75%);
+    pointer-events: none;
+  }
   .label {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
+    font-weight: 500;
     letter-spacing: 0.01em;
     color: var(--muted);
+  }
+
+  /* Link de ação ao estilo Apple: azul, com "›" que avança ao passar o rato */
+  .link-acao {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--brand-ink);
+  }
+  .link-acao:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .btn {
@@ -121,16 +195,14 @@ body {
     color: #ffffff;
   }
   .btn-brand:hover {
-    background: var(--ink);
-    color: var(--paper);
+    background: color-mix(in srgb, var(--brand) 86%, #ffffff);
   }
   .btn-ink {
     background: var(--ink);
     color: var(--paper);
   }
   .btn-ink:hover {
-    background: var(--brand);
-    color: #ffffff;
+    background: color-mix(in srgb, var(--ink) 80%, var(--paper));
   }
 
   /* Sublinhado que se desenha da esquerda para a direita */
@@ -151,14 +223,23 @@ body {
     letter-spacing: -0.01em;
   }
 
-  /* Sem linhas nem cantos: só uma sombra muito leve no topo marca a mudança de secção */
+  /* Sem linhas nem sombras: a alternância branco / cinza / preto marca a mudança de secção */
   .secao {
     position: relative;
     background: var(--paper);
-    box-shadow: 0 -10px 30px -18px rgba(7, 7, 9, 0.1);
   }
 
-  /* Cartão que sobe e ganha sombra ao passar o rato */
+  /* Cartão cinza sem sombra, ao estilo dos "tiles" da Apple; cresce ligeiramente ao passar o rato */
+  .tile {
+    border-radius: 1.75rem;
+    background: var(--tile);
+    transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tile:hover {
+    transform: scale(1.012);
+  }
+
+  /* Cartão branco com sombra leve, que cresce ligeiramente ao passar o rato */
   .cartao {
     border-radius: 1.5rem;
     background: var(--paper);
@@ -170,10 +251,10 @@ body {
       box-shadow 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .cartao:hover {
-    transform: translateY(-6px);
+    transform: scale(1.012);
     box-shadow:
       0 2px 4px rgba(7, 7, 9, 0.04),
-      0 28px 50px -20px rgba(7, 7, 9, 0.24);
+      0 24px 44px -20px rgba(7, 7, 9, 0.2);
   }
 
   .chrome {
@@ -199,6 +280,19 @@ body {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 30%;
+    }
+    /* Cartões lado a lado entram um a um, com um pequeno atraso entre si */
+    .stagger > :nth-child(4n + 2),
+    .stagger > :nth-child(4n + 2) .reveal {
+      animation-range: entry 6% entry 36%;
+    }
+    .stagger > :nth-child(4n + 3),
+    .stagger > :nth-child(4n + 3) .reveal {
+      animation-range: entry 12% entry 42%;
+    }
+    .stagger > :nth-child(4n + 4),
+    .stagger > :nth-child(4n + 4) .reveal {
+      animation-range: entry 18% entry 48%;
     }
   }
 }
@@ -260,6 +354,7 @@ body {
     scroll-behavior: auto;
   }
   .btn:active,
+  .tile:hover,
   .cartao:hover {
     transform: none;
   }

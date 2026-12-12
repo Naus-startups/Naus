@@ -7,18 +7,19 @@ export const EMAIL = "naus.digital.ao@gmail.com";
 // Contentful (etiqueta secaoContactos): título e texto. Email e WhatsApp continuam no código.
 export default function Contato({ conteudo }: { conteudo?: BlocoNaus }) {
   return (
-    <section id="contactos" className="secao scroll-mt-18">
+    <section id="contactos" className="secao on-tile scroll-mt-18">
       <div className="container-x py-24 md:py-36">
-        <div className="reveal rounded-[2rem] bg-paper p-8 shadow-[0_1px_2px_rgba(7,7,9,0.04),0_30px_60px_-30px_rgba(7,7,9,0.25)] md:p-16">
+        {/* Chamada final em azul da marca: o último empurrão para o cliente falar connosco */}
+        <div className="on-brand reveal relative overflow-hidden rounded-[2rem] bg-[radial-gradient(120%_120%_at_100%_0%,#3a63ff_0%,var(--brand)_45%,#0033cc_100%)] p-8 shadow-[0_30px_60px_-30px_rgba(1,65,251,0.55)] md:p-16">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-10">
             <div className="lg:col-span-6">
-              <h2 className="h-display max-w-[12ch] text-[clamp(2.5rem,5vw,4.5rem)]">
+              <h2 className="h-section max-w-[14ch]">
                 {conteudo?.titulo ?? "Tem um projeto em mente?"}
               </h2>
               {conteudo?.texto ? (
-                <TextoRico documento={conteudo.texto} className="mt-6 max-w-md text-lg leading-relaxed text-muted" />
+                <TextoRico documento={conteudo.texto} className="text-intro mt-5 max-w-[36ch]" />
               ) : (
-                <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
+                <p className="text-intro mt-5 max-w-[36ch]">
                   Conte-nos o que precisa e falamos consigo.
                 </p>
               )}
@@ -28,10 +29,10 @@ export default function Contato({ conteudo }: { conteudo?: BlocoNaus }) {
             <div className="grid gap-4 lg:col-span-6">
               <a
                 href={`mailto:${EMAIL}`}
-                className="group flex items-center justify-between gap-4 rounded-2xl bg-ink/[0.03] p-6 transition-colors duration-300 hover:bg-brand hover:text-white"
+                className="group flex items-center justify-between gap-4 rounded-2xl bg-white/10 p-6 transition-colors duration-300 hover:bg-white hover:text-brand"
               >
                 <span className="min-w-0">
-                  <span className="block text-sm text-muted transition-colors group-hover:text-white/70">
+                  <span className="block text-sm text-muted transition-colors group-hover:text-brand/70">
                     Email
                   </span>
                   <span className="mt-1 block truncate text-lg font-medium md:text-xl">{EMAIL}</span>
@@ -44,7 +45,7 @@ export default function Contato({ conteudo }: { conteudo?: BlocoNaus }) {
                 href={WHATSAPP}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-4 rounded-2xl bg-[#25d366]/[0.08] p-6 transition-colors duration-300 hover:bg-[#25d366] hover:text-white"
+                className="group flex items-center justify-between gap-4 rounded-2xl bg-white/10 p-6 transition-colors duration-300 hover:bg-[#25d366] hover:text-white"
               >
                 <span className="flex items-center gap-4">
                   {/* Ícone com ondas a pulsar, como uma chamada a entrar */}

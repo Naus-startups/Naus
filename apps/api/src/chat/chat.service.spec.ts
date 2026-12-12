@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import { ChatService, MAX_PERGUNTAS } from './chat.service.js';
+import { PGlite } from '@electric-sql/pglite';
 import { ConversasRepository } from './conversas.repository.js';
 
 function respostaClaude(texto: string, stop_reason = 'end_turn') {
@@ -8,29 +9,32 @@ function respostaClaude(texto: string, stop_reason = 'end_turn') {
 }
 
 describe('ChatService', () => {
+  let pg: PGlite;
   let repo: ConversasRepository;
   let create: ReturnType<typeof vi.fn>;
   let service: ChatService;
 
-  beforeEach(() => {
-    process.env.DB_PATH = ':memory:';
-    repo = new ConversasRepository();
+  beforeEach(async () => {
+    // PostgreSQL em memória, com o mesmo SQL que corre no Neon
+    pg = new PGlite();
+    repo = new ConversasRepository(pg);
+    await repo.onModuleInit();
     create = vi.fn().mockResolvedValue(respostaClaude('Fazemos sites, apps e sistemas.'));
     const anthropic = { beta: { messages: { create } } } as unknown as Anthropic;
     service = new ChatService(repo, anthropic);
   });
 
-  afterEach(() => repo.onModuleDestroy());
+  afterEach(() => pg.close());
 
   it('cria uma conversa e guarda a pergunta e a resposta', async () => {
     const r = await service.responder({ mensagem: '  O que fazem?  ', pagina: '/' });
 
     expect(r.resposta).toBe('Fazemos sites, apps e sistemas.');
-    expect(repo.mensagens(r.conversaId).map((m) => [m.papel, m.conteudo])).toEqual([
+    expect((await repo.mensagens(r.conversaId)).map((m) => [m.papel, m.conteudo])).toEqual([
       ['user', 'O que fazem?'],
       ['assistant', 'Fazemos sites, apps e sistemas.'],
     ]);
-    expect(repo.listar()[0]).toMatchObject({ id: r.conversaId, pagina: '/', totalMensagens: 2 });
+    expect((await repo.listar())[0]).toMatchObject({ id: r.conversaId, pagina: '/', totalMensagens: 2 });
   });
 
   it('envia o histórico guardado ao continuar a mesma conversa', async () => {
@@ -70,7 +74,7 @@ describe('ChatService', () => {
     await expect(service.responder({ mensagem: 'Olá' })).rejects.toThrow(
       ServiceUnavailableException,
     );
-    expect(repo.listar()[0].primeiraPergunta).toBe('Olá');
+    expect((await repo.listar())[0].primeiraPergunta).toBe('Olá');
   });
 
   it('marca a conversa como terminada na última pergunta', async () => {
@@ -84,10 +88,10 @@ describe('ChatService', () => {
   });
 
   it('não responde a mais perguntas numa conversa terminada', async () => {
-    const id = repo.criar(null);
+    const id = await repo.criar(null);
     for (let i = 0; i < MAX_PERGUNTAS; i++) {
-      repo.adicionar(id, 'user', 'x');
-      repo.adicionar(id, 'assistant', 'y');
+      await repo.adicionar(id, 'user', 'x');
+      await repo.adicionar(id, 'assistant', 'y');
     }
 
     const r = await service.responder({ conversaId: id, mensagem: 'Mais uma' });
