@@ -79,6 +79,7 @@ export default function Servicos({ conteudo }: { conteudo?: BlocoNaus }) {
             <li key={s.titulo} className="reveal h-full">
               <a
                 href="#contactos"
+                data-assunto={s.titulo}
                 className="tile group flex h-full flex-col p-8 md:p-10"
               >
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">

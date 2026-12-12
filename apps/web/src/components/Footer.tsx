@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { EMAIL } from "@/components/Contato";
 import { links } from "@/components/Header";
 import Logo from "@/components/Logo";
-import RedesSociais, { WHATSAPP } from "@/components/RedesSociais";
+import RedesSociais, { EMAIL, WHATSAPP } from "@/components/RedesSociais";
 
 export default function Footer() {
   return (

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import AgendaMockup from "@/components/AgendaMockup";
 import CabecalhoSecao from "@/components/CabecalhoSecao";
 import BotaoVerMais from "@/components/BotaoVerMais";
@@ -8,13 +7,11 @@ import type { BlocoNaus, ImagemCms } from "@/lib/contentful/types";
 
 type Projeto = { cliente: string; categoria: string; ano: string; tom: string; imagem?: ImagemCms | null };
 
-// Clientes B a D são provisórios: substituir pelos projetos reais e respetivas imagens.
-const projetosPadrao: Projeto[] = [
-  { cliente: "Agenda+", categoria: "Sistema e aplicativo", ano: "2026", tom: "" },
-  { cliente: "Cliente B", categoria: "Aplicativo", ano: "2026", tom: "bg-deep" },
-  { cliente: "Cliente C", categoria: "Sistema", ano: "2025", tom: "bg-[#e8e9ee]" },
-  { cliente: "Cliente D", categoria: "Automação", ano: "2025", tom: "bg-[#0a2a9e]" },
-];
+// Só projetos reais: acrescentar aqui (ou no Contentful) quando houver mais
+const projetosPadrao: Projeto[] = [{ cliente: "Agenda+", categoria: "Sistema e aplicativo", ano: "2026", tom: "" }];
+
+// Cores de fundo dos cartões vindos do Contentful, por ordem (o 1.º não tem, por causa do mockup do Agenda+)
+const TONS = ["", "bg-deep", "bg-[#e8e9ee]", "bg-[#0a2a9e]"];
 
 // A página inicial mostra até 4 projetos (duas filas); "Ver mais" leva à lista completa em /projetos
 const VISIVEIS = 4;
@@ -28,8 +25,7 @@ export function listaProjetos(conteudo?: BlocoNaus): Projeto[] {
       cliente: ref.titulo!,
       categoria: textoSimples(ref.texto),
       ano: ref.numero !== null ? String(ref.numero) : "",
-      // Mesmas cores de fundo dos cartões atuais (o 1.º não tem, por causa do mockup do Agenda+)
-      tom: projetosPadrao[i % projetosPadrao.length].tom || "bg-[#e8e9ee]",
+      tom: TONS[i % TONS.length] || "bg-[#e8e9ee]",
       imagem: ref.imagem,
     }));
   return projetosCms.length ? projetosCms : projetosPadrao;
@@ -37,10 +33,10 @@ export function listaProjetos(conteudo?: BlocoNaus): Projeto[] {
 
 // Cartão de projeto: capa e, por baixo, cliente à esquerda e categoria · ano à direita.
 // "compacto" é para a grelha de 3 colunas de /projetos (cartões mais estreitos).
-// Não há página por projeto: o cartão leva aos contactos, com "Quero um projeto assim" sobre a capa.
+// Não há página por projeto: o cartão leva aos contactos da própria página, com "Quero um projeto assim" sobre a capa.
 export function CartaoProjeto({ projeto, compacto = false }: { projeto: Projeto; compacto?: boolean }) {
   return (
-    <Link href="/#contactos" className="reveal group block">
+    <a href="#contactos" data-assunto={`um projeto como ${projeto.cliente}`} className="reveal group block">
       <div className="relative">
         <ImagemCartao
           imagem={projeto.imagem}
@@ -68,13 +64,14 @@ export function CartaoProjeto({ projeto, compacto = false }: { projeto: Projeto;
         <h3 className="h-card min-w-0 truncate">{projeto.cliente}</h3>
         <p className="label max-w-[55%] shrink-0 truncate">{[projeto.categoria, projeto.ano].filter(Boolean).join(" · ")}</p>
       </div>
-    </Link>
+    </a>
   );
 }
 
 // Contentful (etiqueta secaoProjetos): título e texto do cabeçalho e a lista de projetos
 export default function Projetos({ conteudo }: { conteudo?: BlocoNaus }) {
-  const projetos = listaProjetos(conteudo).slice(0, VISIVEIS);
+  const todos = listaProjetos(conteudo);
+  const projetos = todos.slice(0, VISIVEIS);
 
   return (
     <section id="projetos" className="secao scroll-mt-18">
@@ -98,7 +95,8 @@ export default function Projetos({ conteudo }: { conteudo?: BlocoNaus }) {
               </div>
             ))}
           </div>
-          <BotaoVerMais href="/projetos" />
+          {/* Só quando há mais projetos do que os que cabem aqui */}
+          {todos.length > VISIVEIS && <BotaoVerMais href="/projetos" />}
         </div>
       </div>
     </section>

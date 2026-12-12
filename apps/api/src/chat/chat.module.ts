@@ -1,10 +1,10 @@
-import Anthropic from '@anthropic-ai/sdk';
 import { Inject, Module, OnModuleDestroy } from '@nestjs/common';
 import pg from 'pg';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AdminConversasController, ChatController } from './chat.controller.js';
 import { ChatService } from './chat.service.js';
 import { BASE_DADOS, ConversasRepository } from './conversas.repository.js';
+import { ModeloIA } from './modelo.js';
 
 @Module({
   imports: [
@@ -26,8 +26,8 @@ import { BASE_DADOS, ConversasRepository } from './conversas.repository.js';
         return new pg.Pool({ connectionString: ligacao, max: 5 });
       },
     },
-    // Lê ANTHROPIC_API_KEY do ambiente.
-    { provide: Anthropic, useFactory: () => new Anthropic() },
+    // Lê AI_BASE_URL, AI_API_KEY e CHAT_MODEL do ambiente.
+    ModeloIA,
   ],
 })
 export class ChatModule implements OnModuleDestroy {

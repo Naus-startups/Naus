@@ -7,7 +7,7 @@ import type { BlocoNaus, ImagemCms } from "@/lib/contentful/types";
 
 type Produto = { id?: string; nome: string; descricao: string; plataformas?: string; logo?: string; imagem?: ImagemCms | null };
 
-// Produto 2 e 3 são provisórios: substituir pelos produtos reais da Naus.
+// Só produtos reais: acrescentar aqui (ou no Contentful) quando houver mais
 const produtosPadrao: Produto[] = [
   {
     nome: "Agenda+",
@@ -16,8 +16,6 @@ const produtosPadrao: Produto[] = [
     plataformas: "Sistema · Aplicativo",
     logo: "/agenda-plus.png",
   },
-  { nome: "Produto 2", descricao: "Breve descrição do produto e do problema que resolve." },
-  { nome: "Produto 3", descricao: "Breve descrição do produto e do problema que resolve." },
 ];
 
 // A página inicial mostra no máximo 4 produtos; "Ver mais" leva à lista completa em /produtos.
@@ -39,6 +37,7 @@ function CartaoProduto({ produto, colunas }: { produto: Produto; colunas: 2 | 3 
   return (
     <a
       href="#contactos"
+      data-assunto={produto.nome}
       className={`reveal group flex min-h-72 w-full flex-col rounded-3xl bg-white/[0.04] p-8 ring-1 ring-white/[0.08] ring-inset transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:bg-white/[0.07] hover:ring-brand-ink/50 motion-safe:hover:scale-[1.012]`}
     >
       {produto.imagem && (
@@ -105,7 +104,8 @@ export function GrelhaProdutos({ produtos }: { produtos: Produto[] }) {
 
 // Contentful (etiqueta secaoProdutos): título e texto do cabeçalho e a lista de produtos
 export default function Produtos({ conteudo }: { conteudo?: BlocoNaus }) {
-  const produtos = listaProdutos(conteudo).slice(0, VISIVEIS);
+  const todos = listaProdutos(conteudo);
+  const produtos = todos.slice(0, VISIVEIS);
 
   return (
     <section id="produtos" className="secao on-dark scroll-mt-18">
@@ -124,7 +124,8 @@ export default function Produtos({ conteudo }: { conteudo?: BlocoNaus }) {
           <GrelhaProdutos produtos={produtos} />
         </div>
 
-        <BotaoVerMais href="/produtos" />
+        {/* Só quando há mais produtos do que os que cabem aqui */}
+        {todos.length > VISIVEIS && <BotaoVerMais href="/produtos" />}
       </div>
     </section>
   );

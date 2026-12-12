@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { EMAIL } from "@/components/Contato";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { WHATSAPP, WHATSAPP_ICONE } from "@/components/RedesSociais";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -18,7 +17,7 @@ const SUGESTOES = ["Que serviços fazem?", "Quanto custa um site?", "O que é o 
 const CHAVE = "naus-chat";
 
 // Igual a MAX_PERGUNTAS na API.
-const MAX_PERGUNTAS = 4;
+const MAX_PERGUNTAS = 10;
 
 // A conversa fica guardada só neste separador, para continuar ao mudar de página.
 function lerGuardado(): {
@@ -34,6 +33,109 @@ function lerGuardado(): {
   }
 }
 
+// Negrito e itálico dentro de uma linha (**texto**, *texto*).
+function emLinha(linha: string): ReactNode[] {
+  return linha.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g).map((parte, i) => {
+    if (parte.length > 4 && parte.startsWith("**") && parte.endsWith("**")) {
+      return (
+        <strong key={i} className="font-semibold">
+          {parte.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (parte.length > 2 && parte.startsWith("*") && parte.endsWith("*")) return <em key={i}>{parte.slice(1, -1)}</em>;
+    return parte;
+  });
+}
+
+// Mostra o markdown simples das respostas (negrito, itálico, listas) sem os asteriscos.
+function Formatado({ texto }: { texto: string }) {
+  const blocos: ReactNode[] = [];
+  type Lista = { ordenada: boolean; itens: string[] };
+  let lista = null as Lista | null;
+
+  const fecharLista = () => {
+    if (!lista) return;
+    const Tag = lista.ordenada ? "ol" : "ul";
+    blocos.push(
+      <Tag key={blocos.length} className={`space-y-1 pl-5 ${lista.ordenada ? "list-decimal" : "list-disc"} marker:text-muted`}>
+        {lista.itens.map((item, i) => (
+          <li key={i}>{emLinha(item)}</li>
+        ))}
+      </Tag>,
+    );
+    lista = null;
+  };
+
+  for (const bruta of texto.split("\n")) {
+    const linha = bruta.replace(/^#{1,6}\s+/, "");
+    const item = linha.match(/^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/);
+    if (item) {
+      const ordenada = Boolean(item[1]);
+      if (lista?.ordenada !== ordenada) fecharLista();
+      lista ??= { ordenada, itens: [] };
+      lista.itens.push(item[2]);
+      continue;
+    }
+    fecharLista();
+    if (linha.trim()) blocos.push(<p key={blocos.length}>{emLinha(linha)}</p>);
+  }
+  fecharLista();
+
+  return <div className="space-y-2">{blocos}</div>;
+}
+
+// Escreve a resposta nova aos poucos, como se o assistente estivesse a digitar.
+function Revelar({ texto, aoAvancar, aoTerminar }: { texto: string; aoAvancar: () => void; aoTerminar: () => void }) {
+  // Com "reduzir movimento" ativo, a resposta aparece logo inteira.
+  const [semAnimacao] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [visiveis, setVisiveis] = useState(semAnimacao ? texto.length : 0);
+
+  useEffect(() => {
+    if (semAnimacao) return;
+    // Cerca de 2 segundos, seja qual for o tamanho da resposta.
+    const passo = Math.max(2, Math.ceil(texto.length / 120));
+    const id = setInterval(() => setVisiveis((v) => Math.min(texto.length, v + passo)), 16);
+    return () => clearInterval(id);
+  }, [texto, semAnimacao]);
+
+  useEffect(() => {
+    aoAvancar();
+    if (visiveis >= texto.length) aoTerminar();
+  }, [visiveis, texto, aoAvancar, aoTerminar]);
+
+  let parcial = texto.slice(0, visiveis);
+  // Fecha um negrito a meio para não aparecerem asteriscos soltos.
+  if ((parcial.match(/\*\*/g)?.length ?? 0) % 2) parcial += "**";
+
+  return (
+    <>
+      <span className="sr-only">{texto}</span>
+      <span aria-hidden>
+        <Formatado texto={parcial} />
+      </span>
+    </>
+  );
+}
+
+function BotaoWhatsApp({ grande = false }: { grande?: boolean }) {
+  return (
+    <a
+      href={WHATSAPP}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`flex items-center justify-center gap-2 rounded-full bg-[#25d366] font-medium text-white transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128c4a] ${
+        grande ? "h-12 w-full text-[0.9375rem]" : "w-fit px-4 py-2 text-sm"
+      }`}
+    >
+      <svg viewBox="0 0 24 24" width={grande ? 20 : 16} height={grande ? 20 : 16} fill="currentColor" aria-hidden>
+        <path d={WHATSAPP_ICONE} />
+      </svg>
+      Falar no WhatsApp
+    </a>
+  );
+}
+
 export default function ChatBot() {
   const [aberto, setAberto] = useState(false);
   const [mensagens, setMensagens] = useState<Mensagem[]>([SAUDACAO]);
@@ -47,6 +149,10 @@ export default function ChatBot() {
   const botaoRef = useRef<HTMLButtonElement>(null);
 
   const restaurado = useRef(false);
+  // Índice da resposta que está a ser escrita aos poucos.
+  const [aRevelar, setARevelar] = useState<number | null>(null);
+  const descer = useCallback(() => fimRef.current?.scrollIntoView({ block: "end" }), []);
+  const revelada = useCallback(() => setARevelar(null), []);
 
   function alternar() {
     if (!restaurado.current) {
@@ -89,6 +195,7 @@ export default function ChatBot() {
     const mensagem = pergunta.trim();
     if (!mensagem || aEnviar || terminada) return;
 
+    const indiceResposta = mensagens.length + 1;
     setMensagens((m) => [...m, { papel: "user", conteudo: mensagem }]);
     setTexto("");
     setErro(undefined);
@@ -116,6 +223,7 @@ export default function ChatBot() {
       }
       setConversaId(dados.conversaId);
       setMensagens((m) => [...m, { papel: "assistant", conteudo: dados.resposta }]);
+      setARevelar(indiceResposta);
       setTerminada(Boolean(dados.terminada));
     } catch (e) {
       setErro(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Sem ligação ao assistente. Fale connosco pelo WhatsApp.");
@@ -124,17 +232,10 @@ export default function ChatBot() {
     }
   }
 
-  function novaConversa() {
-    setMensagens([SAUDACAO]);
-    setConversaId(undefined);
-    setTerminada(false);
-    setErro(undefined);
-    setTexto("");
-    requestAnimationFrame(() => campoRef.current?.focus());
-  }
-
   const soSaudacao = mensagens.length === 1;
   const restantes = MAX_PERGUNTAS - mensagens.filter((m) => m.papel === "user").length;
+  // Depois de a última resposta acabar de aparecer, fica só o WhatsApp.
+  const fechado = terminada && aRevelar === null;
 
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 md:bottom-6 md:right-6">
@@ -166,17 +267,30 @@ export default function ChatBot() {
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-5" aria-live="polite" aria-busy={aEnviar}>
-            {mensagens.map((m, i) => (
-              <p
-                key={i}
-                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-relaxed ${
-                  m.papel === "user" ? "ml-auto rounded-br-md bg-brand text-white" : "rounded-bl-md bg-ink/[0.05] text-ink"
-                }`}
-              >
-                <span className="sr-only">{m.papel === "user" ? "Você: " : "Assistente: "}</span>
-                {m.conteudo}
-              </p>
-            ))}
+            {mensagens.map((m, i) =>
+              m.papel === "user" ? (
+                <p
+                  key={i}
+                  className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-[0.9375rem] leading-relaxed text-white motion-safe:animate-[rise_0.3s_ease-out]"
+                >
+                  <span className="sr-only">Você: </span>
+                  {m.conteudo}
+                </p>
+              ) : (
+                <div key={i} className="space-y-2 motion-safe:animate-[rise_0.3s_ease-out]">
+                  <div className="w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-ink/[0.05] px-4 py-2.5 text-[0.9375rem] leading-relaxed text-ink">
+                    <span className="sr-only">Assistente: </span>
+                    {i === aRevelar ? (
+                      <Revelar texto={m.conteudo} aoAvancar={descer} aoTerminar={revelada} />
+                    ) : (
+                      <Formatado texto={m.conteudo} />
+                    )}
+                  </div>
+                  {/* Quando a resposta fala do WhatsApp, aparece o botão para abrir a conversa. */}
+                  {i > 0 && i !== aRevelar && !fechado && /whatsapp/i.test(m.conteudo) && <BotaoWhatsApp />}
+                </div>
+              ),
+            )}
 
             {aEnviar && (
               <p className="flex w-fit gap-1 rounded-2xl rounded-bl-md bg-ink/[0.05] px-4 py-3.5" aria-label="O assistente está a escrever">
@@ -201,50 +315,24 @@ export default function ChatBot() {
               </div>
             )}
 
-            {terminada && (
-              <div className="rounded-2xl bg-brand/[0.06] p-4 ring-1 ring-brand/20">
-                <p className="font-medium text-ink">Entre em contacto</p>
-                <p className="mt-1 text-sm text-muted">Para continuar, fale com a nossa equipa ou inicie uma conversa nova.</p>
-                <div className="mt-3 flex flex-col gap-2">
-                  <a
-                    href={WHATSAPP}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-full bg-[#25d366] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128c4a]"
-                  >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
-                      <path d={WHATSAPP_ICONE} />
-                    </svg>
-                    Falar no WhatsApp
-                  </a>
-                  <a
-                    href={`mailto:${EMAIL}`}
-                    className="rounded-full px-4 py-2.5 text-center text-sm font-medium text-brand-ink ring-1 ring-brand/30 transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-brand"
-                  >
-                    {EMAIL}
-                  </a>
-                </div>
-              </div>
-            )}
-
             {erro && (
-              <p role="alert" className="rounded-2xl bg-red-50 px-4 py-2.5 text-sm text-red-700">
-                {erro}
-              </p>
+              <div role="alert" className="space-y-2">
+                <p className="w-fit max-w-[85%] rounded-2xl bg-red-50 px-4 py-2.5 text-sm text-red-700">{erro}</p>
+                <BotaoWhatsApp />
+              </div>
             )}
             <div ref={fimRef} />
           </div>
 
-          <div className="border-t border-line p-3">
-            {terminada ? (
-              <button
-                type="button"
-                onClick={novaConversa}
-                className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                Iniciar nova conversa
-              </button>
-            ) : (
+          {fechado ? (
+            <div className="space-y-3 border-t border-line p-4 motion-safe:animate-[rise_0.4s_ease-out]">
+              <p className="text-center text-sm text-muted">
+                Chegou ao limite de perguntas desta conversa. Continue connosco pelo WhatsApp.
+              </p>
+              <BotaoWhatsApp grande />
+            </div>
+          ) : (
+            <div className="border-t border-line p-3">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -273,9 +361,9 @@ export default function ChatBot() {
                 />
                 <button
                   type="submit"
-                  disabled={aEnviar || !texto.trim()}
+                  disabled={aEnviar || terminada || !texto.trim()}
                   aria-label="Enviar"
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white transition-opacity disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white transition-[opacity,transform] active:scale-95 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
                   <svg
                     width="18"
@@ -292,13 +380,11 @@ export default function ChatBot() {
                   </svg>
                 </button>
               </form>
-            )}
-            {!terminada && restantes <= 2 && restantes > 0 && (
-              <p className="mt-2 text-center text-xs text-muted">
-                {restantes === 1 ? "Resta 1 pergunta nesta conversa." : `Restam ${restantes} perguntas nesta conversa.`}
-              </p>
-            )}
-            {!terminada && (
+              {restantes <= 2 && restantes > 0 && (
+                <p className="mt-2 text-center text-xs text-muted">
+                  {restantes === 1 ? "Resta 1 pergunta nesta conversa." : `Restam ${restantes} perguntas nesta conversa.`}
+                </p>
+              )}
               <a
                 href={WHATSAPP}
                 target="_blank"
@@ -310,8 +396,8 @@ export default function ChatBot() {
                 </svg>
                 Falar com uma pessoa no WhatsApp
               </a>
-            )}
-          </div>
+            </div>
+          )}
         </section>
       )}
 

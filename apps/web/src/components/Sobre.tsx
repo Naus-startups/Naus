@@ -44,9 +44,12 @@ export default function Sobre({ conteudo }: { conteudo?: BlocoNaus }) {
 
         <dl className="reveal grid grid-cols-2 gap-4 md:col-span-5 md:gap-5">
           {numeros.map((item) => (
-            <div key={item.rotulo} className="cartao flex aspect-square flex-col justify-between p-6 md:p-8">
-              <dt className="label">{item.rotulo}</dt>
-              <dd className="h-display tabular-nums">
+            // Número grande com o rótulo logo por baixo, os dois juntos no fundo do cartão
+            <div key={item.rotulo} className="cartao flex aspect-square flex-col-reverse justify-start p-6 md:p-8">
+              <dt className="mt-2 text-[0.9375rem] font-medium text-muted first-letter:uppercase md:text-[1.0625rem]">
+                {item.rotulo}
+              </dt>
+              <dd className="h-display text-[clamp(2.75rem,12vw,4.5rem)]! leading-none! tabular-nums md:text-[2.25rem]! lg:text-[3.25rem]! xl:text-[5rem]! 2xl:text-[5.5rem]!">
                 <span className="text-brand-ink">+</span>
                 <Contador valor={item.valor} />
               </dd>

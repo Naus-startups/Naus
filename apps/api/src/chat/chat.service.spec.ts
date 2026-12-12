@@ -1,11 +1,11 @@
-import Anthropic from '@anthropic-ai/sdk';
 import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import { ChatService, MAX_PERGUNTAS } from './chat.service.js';
 import { PGlite } from '@electric-sql/pglite';
 import { ConversasRepository } from './conversas.repository.js';
+import { ModeloIA } from './modelo.js';
 
-function respostaClaude(texto: string, stop_reason = 'end_turn') {
-  return { stop_reason, content: [{ type: 'text', text: texto }] };
+function respostaModelo(texto: string, motivo = 'stop') {
+  return { texto, motivo };
 }
 
 describe('ChatService', () => {
@@ -19,9 +19,9 @@ describe('ChatService', () => {
     pg = new PGlite();
     repo = new ConversasRepository(pg);
     await repo.onModuleInit();
-    create = vi.fn().mockResolvedValue(respostaClaude('Fazemos sites, apps e sistemas.'));
-    const anthropic = { beta: { messages: { create } } } as unknown as Anthropic;
-    service = new ChatService(repo, anthropic);
+    create = vi.fn().mockResolvedValue(respostaModelo('Fazemos sites, apps e sistemas.'));
+    const modelo = { responder: create } as unknown as ModeloIA;
+    service = new ChatService(repo, modelo);
   });
 
   afterEach(() => pg.close());
@@ -41,13 +41,13 @@ describe('ChatService', () => {
     const { conversaId } = await service.responder({ mensagem: 'Olá' });
     await service.responder({ conversaId, mensagem: 'E apps?' });
 
-    const pedido = create.mock.calls[1][0];
-    expect(pedido.messages).toEqual([
+    const [sistema, ...mensagens] = create.mock.calls[1][0];
+    expect(sistema.role).toBe('system');
+    expect(mensagens).toEqual([
       { role: 'user', content: 'Olá' },
       { role: 'assistant', content: 'Fazemos sites, apps e sistemas.' },
       { role: 'user', content: 'E apps?' },
     ]);
-    expect(pedido.fallbacks).toBe('default');
   });
 
   it('ignora um conversaId desconhecido e cria uma conversa nova', async () => {
@@ -63,13 +63,13 @@ describe('ChatService', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it('sugere o WhatsApp quando o modelo recusa', async () => {
-    create.mockResolvedValueOnce(respostaClaude('', 'refusal'));
+  it('sugere o WhatsApp quando o modelo bloqueia a resposta', async () => {
+    create.mockResolvedValueOnce(respostaModelo('', 'content_filter'));
     const r = await service.responder({ mensagem: 'Olá' });
     expect(r.resposta).toContain('WhatsApp');
   });
 
-  it('devolve 503 quando a API da Anthropic falha, mas guarda a pergunta', async () => {
+  it('devolve 503 quando o fornecedor de IA falha, mas guarda a pergunta', async () => {
     create.mockRejectedValueOnce(new Error('rede'));
     await expect(service.responder({ mensagem: 'Olá' })).rejects.toThrow(
       ServiceUnavailableException,
@@ -96,7 +96,7 @@ describe('ChatService', () => {
 
     const r = await service.responder({ conversaId: id, mensagem: 'Mais uma' });
     expect(r).toMatchObject({ conversaId: id, terminada: true });
-    expect(r.resposta).toContain('Entre em contacto');
+    expect(r.resposta).toContain('WhatsApp');
     expect(create).not.toHaveBeenCalled();
   });
 });
