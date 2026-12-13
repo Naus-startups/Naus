@@ -9,7 +9,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AdminGuard } from './admin.guard.js';
 import { ChatService } from './chat.service.js';
 import { ConversasRepository } from './conversas.repository.js';
@@ -32,8 +32,11 @@ export class ChatController {
   }
 }
 
+// Limite geral de pedidos por IP (o painel pede a lista e cada conversa aberta), contado antes
+// de validar o token; as tentativas erradas são limitadas à parte pelo AdminGuard.
 @Controller('admin/conversas')
-@UseGuards(AdminGuard)
+@UseGuards(ThrottlerGuard, AdminGuard)
+@Throttle({ default: { limit: 60, ttl: 60_000 } })
 export class AdminConversasController {
   constructor(private readonly conversas: ConversasRepository) {}
 

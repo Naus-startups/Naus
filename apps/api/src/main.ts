@@ -9,6 +9,8 @@ try {
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
+    // Guarda o corpo bruto em req.rawBody: o webhook do WhatsApp valida a assinatura sobre ele.
+    rawBody: true,
   });
   // O site (apps/web) chama a API a partir do browser.
   app.enableCors({ origin: (process.env.WEB_ORIGIN ?? 'http://localhost:3000').split(',') });

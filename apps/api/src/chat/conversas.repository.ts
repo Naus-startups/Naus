@@ -86,6 +86,21 @@ export class ConversasRepository implements OnModuleInit {
     return rows;
   }
 
+  // Apaga as conversas sem atividade há mais de `dias` dias, com as suas mensagens.
+  // Só é chamado pela RetencaoConversas, quando CHAT_RETENCAO_DIAS está definido.
+  async apagarAnteriores(dias: number): Promise<number> {
+    const { rows } = await this.db.query<{ id: string }>(
+      `WITH antigas AS (
+         SELECT id FROM conversas WHERE atualizada_em < now() - make_interval(days => $1::int)
+       ), apagadas AS (
+         DELETE FROM mensagens WHERE conversa_id IN (SELECT id FROM antigas)
+       )
+       DELETE FROM conversas WHERE id IN (SELECT id FROM antigas) RETURNING id`,
+      [dias],
+    );
+    return rows.length;
+  }
+
   async listar(): Promise<ResumoConversa[]> {
     const { rows } = await this.db.query<ResumoConversa>(
       `SELECT c.id, ${iso('c.criada_em')} AS "criadaEm", ${iso('c.atualizada_em')} AS "atualizadaEm", c.pagina,
