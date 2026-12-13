@@ -5,7 +5,7 @@ import ChatBot from "@/components/ChatBot";
 import Contato from "@/components/Contato";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { CartaoProjeto, listaProjetos } from "@/components/Projetos";
+import { GrelhaProjetos, listaProjetos } from "@/components/Projetos";
 import { textoSimples } from "@/lib/contentful/mappers";
 import { obterConteudoSite } from "@/lib/contentful/queries";
 
@@ -18,7 +18,8 @@ export const metadata: Metadata = {
   openGraph: { title: "Projetos — Naus Digital", description: descricao, images: IMAGEM_PARTILHA },
 };
 
-// Todos os projetos (a página inicial mostra só os 4 primeiros), numa grelha regular de 3 colunas
+// Todos os projetos (a página inicial mostra só os 4 primeiros). A grelha adapta-se ao número:
+// um só fica em destaque; dois em duas colunas; três ou mais em três colunas
 export default async function PaginaProjetos() {
   const conteudo = await obterConteudoSite();
   const bloco = conteudo.projetos;
@@ -37,10 +38,8 @@ export default async function PaginaProjetos() {
             <p className="label mt-16 md:mt-24">
               {projetos.length} {projetos.length === 1 ? "projeto" : "projetos"}
             </p>
-            <div className="mt-5 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {projetos.map((projeto, i) => (
-                <CartaoProjeto key={`${projeto.cliente}-${i}`} projeto={projeto} compacto />
-              ))}
+            <div className={`mt-5 ${projetos.length > 2 ? "" : "max-w-5xl"}`}>
+              <GrelhaProjetos projetos={projetos} pagina />
             </div>
           </div>
         </section>

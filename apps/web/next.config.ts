@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   images: {
     // Imagens e ficheiros publicados no Contentful
     remotePatterns: [new URL("https://images.ctfassets.net/**")],
+    // 90 para as capas dos projetos, que mostram a imagem inteira e grande
+    qualities: [75, 90],
   },
   turbopack: {
     rules: {

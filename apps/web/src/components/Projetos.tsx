@@ -31,27 +31,40 @@ export function listaProjetos(conteudo?: BlocoNaus): Projeto[] {
   return projetosCms.length ? projetosCms : projetosPadrao;
 }
 
+// Como o cartão é mostrado: sozinho a toda a largura, numa grelha de 2 colunas ou de 3 colunas
+type Variante = "destaque" | "duas" | "tres";
+
+// Largura ocupada em cada ecrã, para o Next.js escolher o ficheiro certo (o destaque vai até 64rem)
+const TAMANHOS: Record<Variante, string> = {
+  destaque: "(min-width: 1088px) 1024px, 100vw",
+  duas: "(min-width: 1024px) 492px, (min-width: 768px) 45vw, 100vw",
+  tres: "(min-width: 1472px) 430px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw",
+};
+
+// O mockup do Agenda+ foi desenhado para cartões grandes: reduz-se um pouco para caber em cada variante
+const ZOOM_MOCKUP: Record<Variante, string> = {
+  destaque: "[zoom:0.95] md:[zoom:1]",
+  duas: "[zoom:0.95] md:[zoom:0.8] lg:[zoom:0.75] 2xl:[zoom:0.65]",
+  tres: "[zoom:0.9] sm:[zoom:0.75] lg:[zoom:0.7] 2xl:[zoom:0.6]",
+};
+
 // Cartão de projeto: capa e, por baixo, cliente à esquerda e categoria · ano à direita.
-// "compacto" é para a grelha de 3 colunas de /projetos (cartões mais estreitos).
+// A capa mostra sempre a imagem inteira, sem cortes; o fundo do cartão preenche o espaço à volta.
 // Não há página por projeto: o cartão leva aos contactos da própria página, com "Quero um projeto assim" sobre a capa.
-export function CartaoProjeto({ projeto, compacto = false }: { projeto: Projeto; compacto?: boolean }) {
+export function CartaoProjeto({ projeto, variante = "duas" }: { projeto: Projeto; variante?: Variante }) {
   return (
     <a href="#contactos" data-assunto={`um projeto como ${projeto.cliente}`} className="reveal group block">
       <div className="relative">
         <ImagemCartao
           imagem={projeto.imagem}
           alt={projeto.cliente}
-          formato="retrato"
-          sizes={
-            compacto
-              ? "(min-width: 1472px) 430px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-              : "(min-width: 1024px) 492px, (min-width: 768px) 45vw, 100vw"
-          }
+          formato={variante === "destaque" ? "destaque" : "quadro"}
+          sizes={TAMANHOS[variante]}
           fundo={projeto.tom}
+          inteira
         >
           {projeto.cliente === "Agenda+" && (
-            // O mockup foi desenhado para cartões maiores: fica um pouco reduzido para caber
-            <div className={compacto ? "[zoom:0.9] sm:[zoom:0.75] lg:[zoom:0.7]" : "[zoom:0.95] md:[zoom:0.85] lg:[zoom:0.8]"}>
+            <div className={ZOOM_MOCKUP[variante]}>
               <AgendaMockup />
             </div>
           )}
@@ -65,6 +78,52 @@ export function CartaoProjeto({ projeto, compacto = false }: { projeto: Projeto;
         <p className="label max-w-[55%] shrink-0 truncate">{[projeto.categoria, projeto.ano].filter(Boolean).join(" · ")}</p>
       </div>
     </a>
+  );
+}
+
+// A grelha adapta-se ao número de projetos, sem mexer no código quando se acrescenta um no Contentful:
+// 1 → destaque a toda a largura; 2 → duas colunas alinhadas; 3 → três colunas;
+// 4 ou mais → duas colunas em desnível na página inicial, três colunas em /projetos.
+export function GrelhaProjetos({ projetos, pagina = false }: { projetos: Projeto[]; pagina?: boolean }) {
+  const chave = (p: Projeto, i: number) => `${p.cliente}-${i}`;
+
+  if (projetos.length === 1) {
+    return (
+      <div className="mx-auto max-w-5xl">
+        <CartaoProjeto projeto={projetos[0]} variante="destaque" />
+      </div>
+    );
+  }
+
+  if (projetos.length === 2) {
+    return (
+      <div className="mx-auto grid max-w-5xl gap-x-10 gap-y-14 md:grid-cols-2">
+        {projetos.map((p, i) => (
+          <CartaoProjeto key={chave(p, i)} projeto={p} variante="duas" />
+        ))}
+      </div>
+    );
+  }
+
+  if (projetos.length === 3 || pagina) {
+    return (
+      <div className={`grid gap-x-5 gap-y-12 sm:grid-cols-2 ${projetos.length === 3 ? "md:grid-cols-3" : "lg:grid-cols-3"}`}>
+        {projetos.map((p, i) => (
+          <CartaoProjeto key={chave(p, i)} projeto={p} variante="tres" />
+        ))}
+      </div>
+    );
+  }
+
+  // Modelo original da página inicial: duas colunas em desnível, um pouco mais estreitas
+  return (
+    <div className="mx-auto grid max-w-5xl gap-x-10 gap-y-14 md:grid-cols-2">
+      {projetos.map((p, i) => (
+        <div key={chave(p, i)} className={i % 2 === 1 ? "md:mt-24" : ""}>
+          <CartaoProjeto projeto={p} variante="duas" />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -86,15 +145,9 @@ export default function Projetos({ conteudo }: { conteudo?: BlocoNaus }) {
           />
         )}
 
-        {/* Modelo original: duas colunas em desnível, um pouco mais estreitas */}
-        <div className="mx-auto mt-16 max-w-5xl md:mt-24">
-          <div className="grid gap-x-10 gap-y-14 md:grid-cols-2">
-            {projetos.map((projeto, i) => (
-              <div key={`${projeto.cliente}-${i}`} className={i % 2 === 1 ? "md:mt-24" : ""}>
-                <CartaoProjeto projeto={projeto} />
-              </div>
-            ))}
-          </div>
+        {/* Três colunas pedem a largura toda; as outras disposições ficam um pouco mais estreitas */}
+        <div className={`mx-auto mt-16 md:mt-24 ${projetos.length === 3 ? "" : "max-w-5xl"}`}>
+          <GrelhaProjetos projetos={projetos} />
           {/* Só quando há mais projetos do que os que cabem aqui */}
           {todos.length > VISIVEIS && <BotaoVerMais href="/projetos" />}
         </div>
