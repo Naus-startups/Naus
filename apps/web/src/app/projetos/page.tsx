@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IMAGEM_PARTILHA } from "@/lib/site";
 import CabecalhoPagina from "@/components/CabecalhoPagina";
 import ChatBot from "@/components/ChatBot";
 import Contato from "@/components/Contato";
@@ -8,8 +9,13 @@ import { CartaoProjeto, listaProjetos } from "@/components/Projetos";
 import { textoSimples } from "@/lib/contentful/mappers";
 import { obterConteudoSite } from "@/lib/contentful/queries";
 
+const descricao =
+  "Uma seleção de sites, marcas e sistemas que a Naus Digital criou para empresas de vários setores.";
+
 export const metadata: Metadata = {
   title: "Projetos — Naus Digital",
+  description: descricao,
+  openGraph: { title: "Projetos — Naus Digital", description: descricao, images: IMAGEM_PARTILHA },
 };
 
 // Todos os projetos (a página inicial mostra só os 4 primeiros), numa grelha regular de 3 colunas
@@ -21,7 +27,7 @@ export default async function PaginaProjetos() {
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
         <section>
           <div className="container-x pb-24 pt-14 md:pb-36 md:pt-20">
             <CabecalhoPagina

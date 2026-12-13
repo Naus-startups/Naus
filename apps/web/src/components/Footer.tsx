@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { links } from "@/components/Header";
 import Logo from "@/components/Logo";
-import RedesSociais, { EMAIL, WHATSAPP } from "@/components/RedesSociais";
+import RedesSociais, { EMAIL, LOCALIZACAO, TELEFONE, WHATSAPP } from "@/components/RedesSociais";
 
 export default function Footer() {
   return (
@@ -15,7 +15,7 @@ export default function Footer() {
             <p className="mt-6 max-w-xs text-muted">Apps, websites e sistemas para empresas.</p>
             <RedesSociais className="mt-8" />
           </div>
-          <nav className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm md:col-span-3">
+          <nav aria-label="Rodapé" className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm md:col-span-3">
             {links.map((link) => (
               <Link key={link.href} href={link.href} className="link-line self-start">
                 {link.label}
@@ -29,13 +29,24 @@ export default function Footer() {
             <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="link-line self-start">
               WhatsApp
             </a>
+            {TELEFONE && (
+              <a href={`tel:${TELEFONE.replace(/\s/g, "")}`} className="link-line self-start">
+                {TELEFONE}
+              </a>
+            )}
+            {LOCALIZACAO && <p className="text-muted">{LOCALIZACAO}</p>}
           </div>
         </div>
         <div className="label mt-20 flex justify-between py-8">
           <span>© 2026 Naus Digital</span>
-          <a href="#top" className="link-line">
-            Voltar ao topo ↑
-          </a>
+          <span className="flex gap-6">
+            <Link href="/privacidade" className="link-line">
+              Privacidade
+            </Link>
+            <a href="#topo" className="link-line">
+              Voltar ao topo ↑
+            </a>
+          </span>
         </div>
       </div>
     </footer>

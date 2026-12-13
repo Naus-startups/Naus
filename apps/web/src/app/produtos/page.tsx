@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IMAGEM_PARTILHA } from "@/lib/site";
 import CabecalhoPagina from "@/components/CabecalhoPagina";
 import ChatBot from "@/components/ChatBot";
 import Contato from "@/components/Contato";
@@ -8,8 +9,13 @@ import { GrelhaProdutos, listaProdutos } from "@/components/Produtos";
 import { textoSimples } from "@/lib/contentful/mappers";
 import { obterConteudoSite } from "@/lib/contentful/queries";
 
+const descricao =
+  "Soluções criadas e testadas pela Naus Digital, como o Agenda+, prontas a adaptar à sua empresa.";
+
 export const metadata: Metadata = {
   title: "Produtos — Naus Digital",
+  description: descricao,
+  openGraph: { title: "Produtos — Naus Digital", description: descricao, images: IMAGEM_PARTILHA },
 };
 
 // Todos os produtos (a página inicial mostra só os 4 primeiros), em filas de 4
@@ -21,7 +27,7 @@ export default async function PaginaProdutos() {
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
         <section className="on-dark">
           <div className="container-x pb-24 pt-14 md:pb-36 md:pt-20">
             <CabecalhoPagina

@@ -1,5 +1,5 @@
 import FormularioWhatsApp from "@/components/FormularioWhatsApp";
-import RedesSociais from "@/components/RedesSociais";
+import RedesSociais, { LOCALIZACAO, TELEFONE } from "@/components/RedesSociais";
 import TextoRico from "@/components/TextoRico";
 import type { BlocoNaus } from "@/lib/contentful/types";
 
@@ -20,6 +20,17 @@ export default function Contato({ conteudo }: { conteudo?: BlocoNaus }) {
               ) : (
                 <p className="text-intro mt-5 max-w-[36ch]">
                   Conte-nos o que precisa. A mensagem chega-nos pelo WhatsApp e respondemos o mais depressa possível.
+                </p>
+              )}
+              {(TELEFONE || LOCALIZACAO) && (
+                <p className="text-intro mt-6">
+                  {TELEFONE && (
+                    <a href={`tel:${TELEFONE.replace(/\s/g, "")}`} className="underline underline-offset-4 hover:text-white">
+                      {TELEFONE}
+                    </a>
+                  )}
+                  {TELEFONE && LOCALIZACAO && " · "}
+                  {LOCALIZACAO}
                 </p>
               )}
               <RedesSociais className="mt-10" />

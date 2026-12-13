@@ -18,7 +18,7 @@ export default function Header() {
         <Link href="/#inicio" aria-label="Naus Digital — início" className="group text-[1.625rem] transition-opacity hover:opacity-80">
           <Logo />
         </Link>
-        <nav className="hidden items-center gap-7 text-sm lg:flex">
+        <nav aria-label="Principal" className="hidden items-center gap-7 text-sm lg:flex">
           {links.slice(1).map((link) => (
             <Link key={link.href} href={link.href} className="link-line">
               {link.label}

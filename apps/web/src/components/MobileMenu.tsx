@@ -29,14 +29,17 @@ export default function MobileMenu({ links }: { links: Link[] }) {
         type="button"
         aria-expanded={aberto}
         aria-controls="menu-movel"
+        aria-label={aberto ? "Fechar o menu" : "Abrir o menu"}
         onClick={() => setAberto((v) => !v)}
-        className="text-sm"
+        // Área de toque de 44px, sem mudar o aspeto do texto
+        className="-mr-3 min-h-11 min-w-11 px-3 text-sm"
       >
         {aberto ? "Fechar" : "Menu"}
       </button>
       {aberto && (
         <nav
           id="menu-movel"
+          aria-label="Principal"
           className="absolute right-0 mt-5 flex w-60 flex-col rounded-2xl bg-paper p-2 shadow-[0_20px_50px_-15px_rgba(7,7,9,0.3)]"
         >
           {links.map((link) => (

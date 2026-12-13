@@ -19,7 +19,7 @@ export default async function Home() {
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
         <Hero conteudo={conteudo.inicio} />
         <Problema />
         <Solucao />
