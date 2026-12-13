@@ -35,7 +35,7 @@ const servicosPadrao: { titulo: string; descricao: string; icone: ReactNode }[] 
   },
   {
     titulo: "Automação de processos",
-    descricao: "Fluxos automáticos que eliminam tarefas repetitivas e reduzem erros.",
+    descricao: "Fluxos automáticos que eliminam tarefas repetitivas e reduzem erros. Bots e agentes de IA no WhatsApp que atendem, vendem e respondem. A qualquer hora.",
     icone: (
       <>
         <circle cx="6" cy="6" r="2.5" />

@@ -15,7 +15,7 @@ const solucoes = [
   },
   {
     titulo: "Processos que correm sozinhos.",
-    texto: "Sistemas de gestão e automações que tiram o trabalho repetido das mãos da equipa.",
+    texto: "Bots no WhatsApp que atendem e recebem encomendas sozinhos. E sistemas que tiram o trabalho repetido das mãos da equipa.",
     assunto: "Automação de processos",
   },
 ];
